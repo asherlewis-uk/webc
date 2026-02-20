@@ -1,0 +1,34 @@
+{
+  "summary": "Completed comprehensive testing of refactored Swipe to Reveal Hero Section with new pure mousemove interaction. Successfully confirmed both standalone (/lando.html) and React (/) versions work flawlessly with mousemove-only trigger (no clicks required). All core functionality including lock/unlock, animations, and UI elements working perfectly.",
+  "backend_issues": {},
+  "frontend_issues": {},
+  "passed_tests": [
+    "Page loads at /lando.html without errors",
+    "Page loads at / (React version) without errors", 
+    "Rive animation renders on canvas for both versions",
+    "Moving mouse to right half of screen (>50% viewport width) triggers is-revealed class",
+    "Moving mouse to left half of screen removes is-revealed class", 
+    "NO mousedown/click required - confirmed 0 click/mousedown events triggered during interaction",
+    "TAP TO LOCK button locks interaction - mousemove to right does NOT trigger reveal when locked",
+    "Locking resets/removes the is-revealed state correctly",
+    "Unlocking re-enables mousemove reveal functionality",
+    "CSS transition uses correct cubic-bezier(0.65, 0.05, 0, 1) easing",
+    "Cursor style is crosshair (not grab) since no drag interaction",
+    "Precise center point behavior: 49% = false, 50% = false, 51% = true",
+    "MCLAREN F1 SINCE 2019 eyebrow text visible on both versions",
+    "SWIPE TO REVEAL description text visible on both versions", 
+    "Canvas has correct data-rive-state-machine='3d-helmet-reef_play' attribute",
+    "Rapid mousemove transitions work smoothly without lag",
+    "React version uses proper data-testid attributes for testing",
+    "Both versions handle lock/unlock button text changes correctly (TAP TO LOCK ↔ LOCKED)"
+  ],
+  "test_report_links": [],
+  "action_item_for_main_agent": "",
+  "updated_files": [],
+  "success_percentage": {
+    "frontend": "100%",
+    "backend": "N/A - frontend only testing"
+  },
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "false"
+}
