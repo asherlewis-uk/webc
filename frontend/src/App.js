@@ -14,13 +14,8 @@ function App() {
     const triggerBtn = triggerRef.current;
     if (!canvas || !revealLayer || !triggerBtn) return;
 
-    // Set canvas internal resolution to match display size
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * window.devicePixelRatio;
-    canvas.height = rect.height * window.devicePixelRatio;
-
-    console.log("[RIVE] Canvas dimensions:", canvas.width, "x", canvas.height);
     console.log("[RIVE] State machine:", canvas.dataset.riveStateMachine);
+    console.log("[RIVE] Canvas rect:", canvas.getBoundingClientRect().width, "x", canvas.getBoundingClientRect().height);
 
     let r;
     try {
@@ -33,14 +28,22 @@ function App() {
         }),
         autoplay: true,
         stateMachines: canvas.dataset.riveStateMachine,
+        useDevicePixelRatio: true,
         onLoad: () => {
-          console.log("[RIVE] Loaded successfully");
+          console.log("[RIVE] Loaded — resizing surface");
           r.resizeDrawingSurfaceToCanvas();
-          setDebugInfo("Rive loaded");
+          console.log("[RIVE] Canvas actual size:", canvas.width, "x", canvas.height);
+
+          // Log available artboards/animations
+          const names = r.animationNames;
+          const smNames = r.stateMachineNames;
+          console.log("[RIVE] Animation names:", names);
+          console.log("[RIVE] State machine names:", smNames);
+          setDebugInfo("Rive loaded OK");
         },
         onLoadError: (e) => {
           console.error("[RIVE] Load error:", e);
-          setDebugInfo("Rive load error: " + e);
+          setDebugInfo("Rive load error: " + String(e));
         },
         onStateChange: (event) => {
           console.log("[RIVE] State change:", event);
@@ -97,10 +100,7 @@ function App() {
 
     // Keep canvas sharp on resize
     const onResize = () => {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      r.resizeDrawingSurfaceToCanvas();
+      if (r) r.resizeDrawingSurfaceToCanvas();
     };
     window.addEventListener("resize", onResize);
 
