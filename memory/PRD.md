@@ -1,17 +1,14 @@
 # Lando Norris — Swipe to Reveal Hero Section
 
 ## Problem Statement
-Reconstruct the "Swipe to Reveal" Hero Section from landonorris.com using production-grade Rive/WebGL code components provided by the user. A 3D reef/wreath animation renders on a canvas with a swipe gesture triggering a CSS mask reveal (clip-path ellipse transition).
+Reconstruct the "Swipe to Reveal" Hero Section from landonorris.com using production-grade Rive/WebGL code components. A 3D reef/wreath animation renders on a canvas with a swipe gesture triggering a CSS mask reveal (clip-path ellipse transition).
 
 ## Architecture
-- **Frontend-only** standalone static page served through React CRA framework
-- Rive runtime `@rive-app/canvas@2.7.0` for WebGL animation
-- CSS `clip-path` with `cubic-bezier(0.65, 0.05, 0, 1)` for the reveal transition
-- No backend dependency for this feature
-
-## User Personas
-- Senior Creative Developer validating animation fidelity
-- Production team verifying interaction logic before React component refactor
+- **Standalone static page** in `public/` directory (bypasses React build step)
+- Files: `lando.html`, `lando.css`, `lando.js`, `reef.riv`
+- Rive runtime `@rive-app/canvas@2.7.0` via jsDelivr CDN ESM
+- CSS `clip-path` with `cubic-bezier(0.65, 0.05, 0, 1)` easing
+- Also available as React component at `/` (App.js implementation)
 
 ## Core Requirements (Static)
 1. Rive `.riv` file renders without stretching (Fit.Contain, Alignment.Center)
@@ -19,31 +16,32 @@ Reconstruct the "Swipe to Reveal" Hero Section from landonorris.com using produc
 3. Lock/unlock toggle prevents/allows swipe gestures
 4. Specific cubic-bezier easing curve preserved
 5. Canvas resizes cleanly on viewport changes
+6. CDN-only import — no node_modules dependency for standalone page
 
 ## What's Been Implemented (Jan 2026)
-- [x] Rive reef animation loading and rendering on full-viewport canvas
-- [x] Correct state machine binding (`3d-helmet-reef_play` — discovered mismatch from user's HTML)
-- [x] Swipe-to-reveal with ellipse clip-path transition (0.75s, Lando easing)
-- [x] Swipe-left-to-hide reverse animation
-- [x] TAP TO LOCK / LOCKED toggle with swipe blocking
-- [x] Touch + mouse event support
-- [x] Canvas resize handling (devicePixelRatio aware)
-- [x] Dark green (#101400) background with lime (#d2ff00) UI accents
-- [x] MCLAREN F1 / SINCE 2019 eyebrow text
-- [x] All data-testid attributes for automation
-- [x] Testing: 100% pass rate (13/13 tests)
 
-## Key Discovery
-The `.riv` file's state machine names are prefixed with `3d-` (e.g., `3d-helmet-reef_play`) while the original HTML specified `helmet-reef_play`. This was the critical fix.
+### Iteration 1 — React-based implementation (`/`)
+- [x] Rive reef animation via `@rive-app/canvas` npm package
+- [x] State machine fix: `3d-helmet-reef_play` (discovered prefix mismatch)
+- [x] All swipe + lock interactions working
+- [x] Testing: 13/13 passed (100%)
+
+### Iteration 2 — Standalone static page (`/lando.html`)
+- [x] `public/lando.html` — exact HTML structure with data-rive-* attributes
+- [x] `public/lando.css` — production CSS with Lando easing variables
+- [x] `public/lando.js` — CDN ESM import (jsdelivr), corrected default export destructuring
+- [x] CDN import fix: v2.7.0 only exports default, not named exports
+- [x] Swipe-to-reveal, swipe-to-hide, lock/unlock all working
+- [x] Testing: 14/14 passed (100%)
+
+## Key Discoveries
+1. The `.riv` file's state machine names are prefixed with `3d-` (`3d-helmet-reef_play`)
+2. `@rive-app/canvas@2.7.0` CDN build only has default export — must destructure: `import rive from '...'; const { Rive, Layout, Fit, Alignment } = rive;`
+3. WASM streaming fails in some environments but ArrayBuffer fallback works seamlessly
 
 ## Prioritized Backlog
-- P1: Refactor into reusable React component (user mentioned future intent)
-- P1: Add content to the white reveal layer (currently blank white)
-- P2: Add haptic feedback for mobile swipe
-- P2: Add scroll-driven animation using `3d-helmet-reef_scroll` state machine
-- P3: Optimize WASM loading (currently falls back to ArrayBuffer from streaming)
-
-## Next Tasks
-1. Add visual content to the reveal layer (Lando portrait, stats, etc.)
-2. React component extraction with props for customization
-3. Scroll-based animation integration
+- P1: Add content to the white reveal layer (Lando portrait/stats)
+- P1: React component extraction with props
+- P2: Scroll-driven animation (`3d-helmet-reef_scroll` state machine)
+- P2: Haptic feedback for mobile swipe
+- P3: Optimize WASM loading (host locally vs CDN)
