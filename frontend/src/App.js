@@ -29,19 +29,27 @@ function App() {
       },
     });
 
-    // Swipe constants extracted from Lando's source
+    // Desktop: mousemove reveal — no click required
+    let isLocked = false;
+
+    const onMouseMove = (e) => {
+      if (isLocked) return;
+      if (e.clientX > window.innerWidth * 0.5) {
+        revealLayer.classList.add("is-revealed");
+      } else {
+        revealLayer.classList.remove("is-revealed");
+      }
+    };
+    window.addEventListener("mousemove", onMouseMove);
+
+    // Mobile: touch swipe (preserved)
     const SWIPE_THRESHOLD = Math.min(Math.round(0.04 * window.innerWidth), 40);
     let startX = 0;
-    let isLocked = false;
-    let isDragging = false;
 
-    function handleStart(clientX) {
-      startX = clientX;
-    }
-
-    function handleMove(clientX) {
+    const onTouchStart = (e) => { startX = e.touches[0].clientX; };
+    const onTouchMove = (e) => {
       if (isLocked) return;
-      const deltaX = clientX - startX;
+      const deltaX = e.touches[0].clientX - startX;
       if (Math.abs(deltaX) > SWIPE_THRESHOLD) {
         if (deltaX > 0) {
           revealLayer.classList.add("is-revealed");
@@ -49,26 +57,15 @@ function App() {
           revealLayer.classList.remove("is-revealed");
         }
       }
-    }
-
-    // Touch events
-    const onTouchStart = (e) => handleStart(e.touches[0].clientX);
-    const onTouchMove = (e) => handleMove(e.touches[0].clientX);
+    };
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-
-    // Mouse events
-    const onMouseDown = (e) => { isDragging = true; handleStart(e.clientX); };
-    const onMouseMove = (e) => { if (isDragging) handleMove(e.clientX); };
-    const onMouseUp = () => { isDragging = false; };
-    window.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
 
     // Lock/Unlock toggle
     const onBtnClick = () => {
       isLocked = !isLocked;
       triggerBtn.querySelector("span").innerText = isLocked ? "LOCKED" : "TAP TO LOCK";
+      if (isLocked) revealLayer.classList.remove("is-revealed");
     };
     triggerBtn.addEventListener("click", onBtnClick);
 
