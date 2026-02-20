@@ -1,5 +1,5 @@
 // 1. Import Rive with Layout controls (long-form to prevent helmet stretching)
-import { Rive, Layout, Fit, Alignment } from 'https://unpkg.com/@rive-app/canvas@2.7.0/rive.js';
+import { Rive, Layout, Fit, Alignment } from 'https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.7.0/+esm';
 
 // 2. Constants extracted from Lando's source
 const SWIPE_THRESHOLD = Math.min(Math.round(0.04 * window.innerWidth), 40);
