@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-wf-page="67b5a02dc5d338960b17a7eb" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lando Norris | 2025 Reveal Context</title>
+    <link rel="stylesheet" href="/lando.css" />
+</head>
+<body>
+
+    <div class="home-hero-next-race-row is-2" id="hero-canvas-container">
+        <div class="base-helmet-rive-w">
+            <div class="base-helmet-rive">
+                <canvas id="lando-helmet-canvas"
+                    data-rive-file="reef.riv"
+                    data-rive-artboard="helmet-reef"
+                    data-rive-state-machine="3d-helmet-reef_play"
+                    data-rive-fit="contain">
+                </canvas>
+            </div>
+        </div>
+
+        <div class="eyebrow-w hero-next-race">
+            <div class="text-eyebrow" data-anim-high="right, lime">
+                MCLAREN F1<br>SINCE 2019
+            </div>
+        </div>
+    </div>
+
+    <div data-home-swipe-wrap="" class="home-hero-touch-controls-w">
+        <button title="Toggle Swipe" data-home-swipe-toggle="" class="btn-w is-touch-swipe" id="swipe-trigger">
+            <div class="btn-inner is-touch-swipe">
+                <div class="btn-icon-w is-touch-swipe">
+                    <div class="btn-rive-w is-touch-swipe is-unlocked">
+                        <span>TAP TO LOCK</span>
+                    </div>
+                </div>
+            </div>
+        </button>
+
+        <div class="home-hero-touch-desc-w">
+            <div data-home-swipe-desc="unlocked" class="touch-desc-inner">
+                <div class="text-eyebrow touch-desc">SWIPE TO REVEAL</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal-layer" id="reveal-target"></div>
+
+    <script type="module" src="/lando.js"></script>
+
+</body>
+</html>
