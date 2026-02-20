@@ -140,9 +140,5 @@ canvas {
 
 /* ---- CURSOR HINT ---- */
 .home-hero-next-race-row.is-2 {
-    cursor: grab;
-}
-
-.home-hero-next-race-row.is-2:active {
-    cursor: grabbing;
+    cursor: crosshair;
 }
