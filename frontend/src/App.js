@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { Rive, Layout, Fit, Alignment, RuntimeLoader } from "@rive-app/canvas";
+import { useEffect, useRef } from "react";
+import { Rive, Layout, Fit, Alignment } from "@rive-app/canvas";
 import "@/App.css";
 
 function App() {
   const canvasRef = useRef(null);
   const revealRef = useRef(null);
   const triggerRef = useRef(null);
-  const [debugInfo, setDebugInfo] = useState("");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -14,48 +13,23 @@ function App() {
     const triggerBtn = triggerRef.current;
     if (!canvas || !revealLayer || !triggerBtn) return;
 
-    console.log("[RIVE] State machine:", canvas.dataset.riveStateMachine);
-    console.log("[RIVE] Canvas rect:", canvas.getBoundingClientRect().width, "x", canvas.getBoundingClientRect().height);
+    // Initialize Rive — long-form Layout prevents helmet stretching
+    const r = new Rive({
+      src: "/reef.riv",
+      canvas: canvas,
+      layout: new Layout({
+        fit: Fit.Contain,
+        alignment: Alignment.Center,
+      }),
+      autoplay: true,
+      stateMachines: canvas.dataset.riveStateMachine,
+      useDevicePixelRatio: true,
+      onLoad: () => {
+        r.resizeDrawingSurfaceToCanvas();
+      },
+    });
 
-    let r;
-    try {
-      r = new Rive({
-        src: "/reef.riv",
-        canvas: canvas,
-        layout: new Layout({
-          fit: Fit.Contain,
-          alignment: Alignment.Center,
-        }),
-        autoplay: true,
-        stateMachines: canvas.dataset.riveStateMachine,
-        useDevicePixelRatio: true,
-        onLoad: () => {
-          console.log("[RIVE] Loaded — resizing surface");
-          r.resizeDrawingSurfaceToCanvas();
-          console.log("[RIVE] Canvas actual size:", canvas.width, "x", canvas.height);
-
-          // Log available artboards/animations
-          const names = r.animationNames;
-          const smNames = r.stateMachineNames;
-          console.log("[RIVE] Animation names:", names);
-          console.log("[RIVE] State machine names:", smNames);
-          setDebugInfo("Rive loaded OK");
-        },
-        onLoadError: (e) => {
-          console.error("[RIVE] Load error:", e);
-          setDebugInfo("Rive load error: " + String(e));
-        },
-        onStateChange: (event) => {
-          console.log("[RIVE] State change:", event);
-        },
-      });
-    } catch (e) {
-      console.error("[RIVE] Init error:", e);
-      setDebugInfo("Init error: " + e.message);
-      return;
-    }
-
-    // Swipe constants from Lando source
+    // Swipe constants extracted from Lando's source
     const SWIPE_THRESHOLD = Math.min(Math.round(0.04 * window.innerWidth), 40);
     let startX = 0;
     let isLocked = false;
@@ -112,7 +86,7 @@ function App() {
       window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("resize", onResize);
       triggerBtn.removeEventListener("click", onBtnClick);
-      if (r) r.cleanup();
+      r.cleanup();
     };
   }, []);
 
