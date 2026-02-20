@@ -127,7 +127,7 @@ function App() {
               id="lando-helmet-canvas"
               data-rive-file="reef.riv"
               data-rive-artboard="helmet-reef"
-              data-rive-state-machine="helmet-reef_play"
+              data-rive-state-machine="3d-helmet-reef_play"
               data-rive-fit="contain"
               data-testid="helmet-canvas"
             />
