@@ -1,53 +1,151 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Rive, Layout, Fit, Alignment } from "@rive-app/canvas";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+function App() {
+  const canvasRef = useRef(null);
+  const revealRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
-    helloWorldApi();
+    const canvas = canvasRef.current;
+    const revealLayer = revealRef.current;
+    const triggerBtn = triggerRef.current;
+    if (!canvas || !revealLayer || !triggerBtn) return;
+
+    // Initialize Rive — long-form Layout to prevent helmet stretching
+    const r = new Rive({
+      src: "/reef.riv",
+      canvas: canvas,
+      layout: new Layout({
+        fit: Fit.Contain,
+        alignment: Alignment.Center,
+      }),
+      autoplay: true,
+      stateMachines: canvas.dataset.riveStateMachine,
+      onLoad: () => {
+        r.resizeDrawingSurfaceToCanvas();
+      },
+    });
+
+    // Swipe constants from Lando source
+    const SWIPE_THRESHOLD = Math.min(Math.round(0.04 * window.innerWidth), 40);
+    let startX = 0;
+    let isLocked = false;
+    let isDragging = false;
+
+    function handleStart(clientX) {
+      startX = clientX;
+    }
+
+    function handleMove(clientX) {
+      if (isLocked) return;
+      const deltaX = clientX - startX;
+      if (Math.abs(deltaX) > SWIPE_THRESHOLD) {
+        if (deltaX > 0) {
+          revealLayer.classList.add("is-revealed");
+        } else {
+          revealLayer.classList.remove("is-revealed");
+        }
+      }
+    }
+
+    // Touch events
+    const onTouchStart = (e) => handleStart(e.touches[0].clientX);
+    const onTouchMove = (e) => handleMove(e.touches[0].clientX);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+
+    // Mouse events
+    const onMouseDown = (e) => { isDragging = true; handleStart(e.clientX); };
+    const onMouseMove = (e) => { if (isDragging) handleMove(e.clientX); };
+    const onMouseUp = () => { isDragging = false; };
+    window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+
+    // Lock/Unlock toggle
+    const onBtnClick = () => {
+      isLocked = !isLocked;
+      triggerBtn.querySelector("span").innerText = isLocked ? "LOCKED" : "TAP TO LOCK";
+    };
+    triggerBtn.addEventListener("click", onBtnClick);
+
+    // Keep canvas sharp on resize
+    const onResize = () => r.resizeDrawingSurfaceToCanvas();
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("resize", onResize);
+      triggerBtn.removeEventListener("click", onBtnClick);
+      r.cleanup();
+    };
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    <>
+      {/* Hero Canvas Container */}
+      <div className="home-hero-next-race-row is-2" id="hero-canvas-container" data-testid="hero-container">
+        <div className="base-helmet-rive-w">
+          <div className="base-helmet-rive">
+            <canvas
+              ref={canvasRef}
+              id="lando-helmet-canvas"
+              data-rive-file="reef.riv"
+              data-rive-artboard="helmet-reef"
+              data-rive-state-machine="helmet-reef_play"
+              data-rive-fit="contain"
+              data-testid="helmet-canvas"
+            />
+          </div>
+        </div>
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+        <div className="eyebrow-w hero-next-race">
+          <div className="text-eyebrow" data-anim-high="right, lime" data-testid="hero-eyebrow">
+            MCLAREN F1<br />SINCE 2019
+          </div>
+        </div>
+      </div>
+
+      {/* Swipe Controls */}
+      <div data-home-swipe-wrap="" className="home-hero-touch-controls-w">
+        <button
+          ref={triggerRef}
+          title="Toggle Swipe"
+          data-home-swipe-toggle=""
+          className="btn-w is-touch-swipe"
+          id="swipe-trigger"
+          data-testid="swipe-trigger-btn"
+        >
+          <div className="btn-inner is-touch-swipe">
+            <div className="btn-icon-w is-touch-swipe">
+              <div className="btn-rive-w is-touch-swipe is-unlocked">
+                <span>TAP TO LOCK</span>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <div className="home-hero-touch-desc-w">
+          <div data-home-swipe-desc="unlocked" className="touch-desc-inner">
+            <div className="text-eyebrow touch-desc" data-testid="swipe-desc">SWIPE TO REVEAL</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Reveal Mask Layer */}
+      <div
+        className="reveal-layer"
+        id="reveal-target"
+        ref={revealRef}
+        data-testid="reveal-layer"
+      />
+    </>
   );
 }
 

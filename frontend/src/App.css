@@ -1,34 +1,148 @@
-.App-logo {
-    height: 40vmin;
+/* ================================================
+   LANDO NORRIS — Swipe-to-Reveal Hero Section
+   Extracted production variables & physics
+   ================================================ */
+
+:root {
+    --color--lime: #d2ff00;
+    --color--dark-green: #101400;
+    --color--white: #ffffff;
+    --cubic-default: cubic-bezier(0.65, 0.05, 0, 1);
+    --duration-default: 0.75s;
+    --animation-default: var(--duration-default) var(--cubic-default);
+    --gap: 1rem;
+    --scale-factor: 1;
+}
+
+/* ---- GLOBAL BODY OVERRIDE ---- */
+html, body, #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color--dark-green) !important;
+    color: var(--color--white) !important;
+    overflow: hidden;
+    font-family: "Mona Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- THE CANVAS CONTAINER ---- */
+.home-hero-next-race-row.is-2 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.base-helmet-rive-w {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.base-helmet-rive {
+    width: 100%;
+    height: 100%;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ---- THE SWIPE REVEAL MASK ---- */
+.reveal-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color--white);
+    z-index: 10;
     pointer-events: none;
+    clip-path: ellipse(0% 0% at 50% 0%);
+    transition: clip-path var(--animation-default);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.reveal-layer.is-revealed {
+    clip-path: ellipse(150% 150% at 50% 0%);
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
+/* ---- UI CONTROLS ---- */
+.home-hero-touch-controls-w {
+    position: fixed;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+    gap: 1rem;
 }
 
-.App-link {
-    color: #61dafb;
+.btn-w.is-touch-swipe {
+    border: 1px solid var(--color--lime);
+    color: var(--color--lime);
+    padding: 1rem 2rem;
+    border-radius: 99px;
+    background: transparent;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    transition: background 0.3s ease, color 0.3s ease;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.btn-w.is-touch-swipe:hover {
+    background: var(--color--lime);
+    color: var(--color--dark-green);
+}
+
+.btn-w.is-touch-swipe:active {
+    transform: scale(0.96);
+}
+
+.btn-inner.is-touch-swipe {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.text-eyebrow {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+    color: var(--color--white);
+}
+
+.eyebrow-w.hero-next-race {
+    position: absolute;
+    bottom: 8rem;
+    left: 2rem;
+    z-index: 5;
+}
+
+.touch-desc-inner {
+    text-align: center;
+}
+
+/* ---- CURSOR HINT ---- */
+.home-hero-next-race-row.is-2 {
+    cursor: grab;
+}
+
+.home-hero-next-race-row.is-2:active {
+    cursor: grabbing;
 }
